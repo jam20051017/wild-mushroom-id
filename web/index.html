@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec">
+<meta name="description" content="拍摄野生菌，AI 给出候选物种与毒性风险等级。结果仅供科普参考，不得作为食用依据。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="识菌">
+<title>识菌 · 野生菌 AI 识别</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.2 11.2a8.8 8.8 0 0 1 17.6 0c0 .7-.6 1.2-1.3 1.2H4.5c-.7 0-1.3-.5-1.3-1.2Z"/>
+      <path d="M9.4 12.4v6.2a2.6 2.6 0 0 0 5.2 0v-6.2"/>
+      <circle cx="9" cy="7.6" r=".85" fill="currentColor" stroke="none"/>
+      <circle cx="14.2" cy="6.9" r=".85" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="9.3" r=".7" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>识菌</span>
+  </div>
+  <div class="top-actions">
+    <button id="guideBtn" class="icon-btn" type="button" aria-label="拍摄指南">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 16v-4.2"/><circle cx="12" cy="8.2" r=".9" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="切换深浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.6 8.6 0 1 0 10.9 10.9Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div id="engineNotice" class="engine-notice" hidden>
+  <span class="dot"></span>
+  <span id="engineNoticeText"></span>
+</div>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Mushroom Identifier</p>
+    <h1>拍下来，<br><em>先认清它是什么。</em></h1>
+    <p class="lede">对准菌盖、菌褶与菌柄基部，AI 给出候选物种与毒性风险等级。</p>
+
+    <div class="shutter-row">
+      <button id="shutterBtn" class="shutter" type="button" aria-label="拍照识别">
+        <span class="shutter-ring"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 8.5h2.7l1.3-2h7l1.3 2h2.7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 17v-7a1.5 1.5 0 0 1 1.5-1.5Z"/>
+          <circle cx="12" cy="13.2" r="3.4"/>
+        </svg>
+        <span class="shutter-label">拍照识别</span>
+      </button>
+    </div>
+
+    <div class="sub-actions">
+      <button id="albumBtn" class="pill" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.6"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="m4.2 17.4 4.6-4.6 3.3 3.3 2.7-2.7 4.9 4.9"/>
+        </svg>
+        相册
+      </button>
+      <button id="liveBtn" class="pill" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.4 8V5.6A2.2 2.2 0 0 1 5.6 3.4H8M16 3.4h2.4a2.2 2.2 0 0 1 2.2 2.2V8M20.6 16v2.4a2.2 2.2 0 0 1-2.2 2.2H16M8 20.6H5.6a2.2 2.2 0 0 1-2.2-2.2V16"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        实时取景
+      </button>
+    </div>
+
+    <ul class="tips" id="tips">
+      <li><b>自然光</b>下拍摄，避免闪光直射</li>
+      <li>菌盖正面、<b>菌褶</b>、菌柄<b>基部</b>各拍一张更准</li>
+      <li>不要采下不认识的菌，隔着距离拍</li>
+    </ul>
+  </section>
+
+  <section class="history" id="historySection">
+    <div class="section-head">
+      <h2>最近识别</h2>
+      <button id="clearHistory" class="text-btn" type="button">清空</button>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+    <p class="empty" id="historyEmpty">还没有记录。拍一张，结果会留在本机。</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot-strong">任何 AI 结论都不能作为食用依据。</p>
+  <p>中国每年都有因误食野生菌致死的案例。不认识的菌，一律不采、不买、不吃。</p>
+</footer>
+
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="albumInput" accept="image/*" hidden>
+
+<!-- 分析中 -->
+<div class="scan-layer" id="scanLayer" hidden>
+  <div class="scan-frame">
+    <img id="scanImg" alt="待识别的照片">
+    <div class="scan-line"></div>
+  </div>
+  <p class="scan-status" id="scanStatus">正在提取形态特征</p>
+  <button id="scanCancel" class="text-btn light" type="button">取消</button>
+</div>
+
+<!-- 实时取景 -->
+<div class="camera-layer" id="cameraLayer" hidden>
+  <video id="cameraVideo" playsinline autoplay muted></video>
+  <div class="camera-guide"><span></span><span></span><span></span><span></span></div>
+  <p class="camera-hint">把菌盖放进框内，保持稳定</p>
+  <div class="camera-bar">
+    <button id="closeCamera" class="round-btn" type="button" aria-label="关闭相机">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button id="captureBtn" class="capture-btn" type="button" aria-label="拍摄"></button>
+    <button id="flipBtn" class="round-btn" type="button" aria-label="切换镜头">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 13.5-4.2L20 7"/><path d="M20 4.2V7h-2.8"/><path d="M20 15a8 8 0 0 1-13.5 4.2L4 17"/><path d="M4 19.8V17h2.8"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- 结果面板 -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<section class="sheet" id="resultSheet" aria-hidden="true" aria-label="识别结果">
+  <div class="sheet-grip" id="sheetGrip"></div>
+  <div class="sheet-scroll" id="sheetBody"></div>
+</section>
+
+<!-- 拍摄指南 -->
+<div class="modal" id="guideModal" hidden>
+  <div class="modal-card">
+    <h3>怎么拍才有用</h3>
+    <ol>
+      <li><b>菌盖正面</b>：俯拍，让轮廓与颜色占满画面。</li>
+      <li><b>菌褶 / 菌管</b>：从侧面或下方拍，这是分属的关键。</li>
+      <li><b>菌柄基部</b>：很多剧毒鹅膏的菌托藏在这里。</li>
+      <li><b>生长环境</b>：拍一张周围，土生、木生、白蚁巢上差别很大。</li>
+    </ol>
+    <p class="modal-note">光线充足、对焦清晰比拍得多更重要。模糊照片会让模型给出低置信结论。</p>
+    <button class="btn-primary" data-close-modal type="button">知道了</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
