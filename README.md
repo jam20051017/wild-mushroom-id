@@ -4,6 +4,8 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![PWA](https://img.shields.io/badge/PWA-mobile%20ready-5a0fc8.svg)](https://web.dev/progressive-web-apps/)
 
+> **EN:** A mobile-browser PWA that identifies wild mushrooms from a photo — candidate species, toxicity risk, visible features and look-alike poisonous species.
+
 手机浏览器打开即用的野生菌识别应用。拍一张照片，返回候选物种、毒性风险等级、可见特征与易混淆的毒菌。
 
 > **安全底线：任何 AI 结论都不能作为食用依据。** 中国每年都有误食野生菌致死案例，不认识的菌一律不采、不买、不吃。
